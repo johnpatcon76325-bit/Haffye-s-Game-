@@ -416,8 +416,9 @@
       },
       onBlockedExit: function (needed) {
         const feedback = document.getElementById("feedback");
-        const labels = needed.map(function (t) { return t.label; }).join(", ");
-        speak("The exit stays shut, Haffye. " + (labels ? "Still collect: " + labels + "." : "A gate is still closed."), "bad");
+        const total = needed.length + (mazeHandle && mazeHandle.state ? mazeHandle.state.collected.size : 0);
+        const collected = mazeHandle && mazeHandle.state ? mazeHandle.state.collected.size : 0;
+        speak("The exit stays shut, Haffye. " + (needed.length ? "Targets collected: " + collected + " / " + total + "." : "A gate is still closed."), "bad");
         feedback.innerHTML = "";
       },
       onExit: function () {
@@ -516,14 +517,14 @@
   function renderLegend(level) {
     const legend = document.getElementById("legend");
     if (!legend) return;
-    const required = (level.maze.required || []).map(function (item) {
+    const tokens = (level.maze.required || []).concat(level.maze.decoys || []).slice().sort(function (a, b) {
+      return deptFullName(a.id).localeCompare(deptFullName(b.id));
+    });
+    const items = tokens.map(function (item) {
       return '<li><span class="swatch" data-dept="' + escapeHtml(item.id) + '"></span><strong>' + escapeHtml(deptFullName(item.id)) + "</strong></li>";
     }).join("");
-    const decoys = (level.maze.decoys || []).map(function (item) {
-      return '<li class="decoy"><span class="swatch" data-dept="' + escapeHtml(item.id) + '"></span><strong>' + escapeHtml(deptFullName(item.id)) + "</strong><span>decoy</span></li>";
-    }).join("");
-    legend.innerHTML = (required || decoys)
-      ? '<p class="legend-title">Maze tokens</p><ul>' + required + decoys + "</ul>"
+    legend.innerHTML = items
+      ? '<p class="legend-title">Maze tokens</p><ul>' + items + "</ul>"
       : '<p class="legend-title">Question gates block the path. Answer each gate to continue.</p>';
   }
 

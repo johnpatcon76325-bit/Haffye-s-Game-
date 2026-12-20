@@ -182,8 +182,6 @@ button, input { font: inherit; }
   padding: 4px 8px;
   font-size: 12px;
 }
-.token-legend li span:last-child { color: var(--muted); font-size: 11px; }
-.token-legend li.decoy { opacity: 0.82; }
 .swatch { width: 10px; height: 10px; border-radius: 50%; background: #c4923e; flex: 0 0 auto; }
 .swatch[data-dept="survey"] { background: #2f6fed; }
 .swatch[data-dept="cmt"] { background: #c05621; }
@@ -241,7 +239,16 @@ button, input { font: inherit; }
   font-weight: 800;
   box-shadow: inset 0 0 0 1px rgba(138, 100, 36, 0.35);
 }
-.maze-cell.token.decoy { background: #f8e4e1; color: #6d2b28; }
+.maze-cell.token.collected {
+  background: #d9f5e6;
+  color: #145c38;
+  box-shadow: inset 0 0 0 1px rgba(31, 122, 77, 0.45);
+}
+.maze-cell.token.wrong {
+  background: #f8e4e1;
+  color: #6d2b28;
+  box-shadow: inset 0 0 0 1px rgba(163, 59, 50, 0.4);
+}
 .maze-cell.gate {
   background: linear-gradient(180deg, #f6d48a, #e0b15a);
   color: #3d2a10;

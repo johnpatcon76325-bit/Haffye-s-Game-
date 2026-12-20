@@ -281,11 +281,12 @@
         for (let x = 0; x < maze.cols; x++) {
           const cell = document.createElement("div");
           cell.className = "maze-cell" + (maze.grid[y][x] === 1 ? " wall" : " floor");
-          const token = maze.tokens.find((t) => t.x === x && t.y === y && !state.collected.has(t.id) && !state.missed.has(t.id));
+          const token = maze.tokens.find((t) => t.x === x && t.y === y);
           const gate = maze.gates.find((g) => g.x === x && g.y === y);
           if (token) {
             cell.classList.add("token");
-            if (!token.correct) cell.classList.add("decoy");
+            if (state.collected.has(token.id)) cell.classList.add("collected");
+            if (state.missed.has(token.id)) cell.classList.add("wrong");
             cell.dataset.dept = token.id;
             cell.title = token.label;
             const label = document.createElement("span");
@@ -323,12 +324,17 @@
           board.appendChild(cell);
         }
       }
-      const left = needed().map((t) => t.label);
-      status.textContent = left.length
-        ? "Still needed: " + left.join(", ")
-        : maze.tokens.some((t) => t.correct)
-          ? "All required departments collected. Reach EXIT."
-          : "Gates cleared as you go. Reach EXIT.";
+      const total = maze.tokens.filter((t) => t.correct).length;
+      const collectedNames = maze.tokens
+        .filter((t) => t.correct && state.collected.has(t.id))
+        .map((t) => t.label);
+      if (total) {
+        status.textContent = "Targets collected: " + collectedNames.length + " / " + total +
+          (collectedNames.length ? ". Collected: " + collectedNames.join(", ") : "");
+      } else {
+        const cleared = maze.gates.filter((g) => g.open).length;
+        status.textContent = "Gates cleared: " + cleared + " / " + maze.gates.length;
+      }
       fitTokenLabels(board);
     }
 

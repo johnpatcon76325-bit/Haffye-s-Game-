@@ -80,7 +80,7 @@
       type: "maze",
       title: "Survey Starting Line",
       focus: "Steer the maze and collect the right department",
-      brief: "Collect the department that measures and maps land, then reach EXIT. Wrong tokens cost points and teach the correction.",
+      brief: "Collect the department that belongs on this route, then reach EXIT. A wrong token costs points and teaches the correction.",
       maze: {
         cols: 9,
         rows: 11,
@@ -238,7 +238,7 @@
       type: "maze",
       title: "ABC Retail Store Run",
       focus: "Collect the departments that worked on a real project",
-      brief: "ABC Retail Store in Hillsborough used Architecture, Land Development, CMT, Surveying, and Structural. Collect those five, skip the decoys, and exit.",
+      brief: "Collect the departments that worked on ABC Retail Store in Hillsborough, then exit. The maze will not mark which tokens belong.",
       maze: {
         cols: 9,
         rows: 11,
@@ -382,7 +382,7 @@
       type: "maze",
       title: "Morganton Savings Maze",
       focus: "Collect the five departments on Morganton Savings Bank",
-      brief: "Collect Architecture, Landscape, Geotechnical, Structural, and CMT. Leave Planning and Coatings behind.",
+      brief: "Collect the departments listed on Morganton Savings Bank, then exit. The maze will not mark which tokens belong.",
       maze: {
         cols: 9,
         rows: 13,
@@ -527,7 +527,7 @@
       type: "maze",
       title: "Riverwalk Collection",
       focus: "Collect the six departments on the Hillsborough Riverwalk",
-      brief: "Town of Hillsborough Riverwalk used Land Development, Surveying, CEI, Geotechnical, CMT, and Transportation. Collect those and exit.",
+      brief: "Collect the departments listed on the Town of Hillsborough Riverwalk, then exit. The maze will not mark which tokens belong.",
       maze: {
         cols: 11,
         rows: 13,
@@ -601,7 +601,7 @@
       type: "maze",
       title: "Mastery Gates",
       focus: "Harder project and market questions at each gate",
-      brief: "Collect nothing extra. Answer the three gates, then exit.",
+      brief: "Answer the three gates, collect only the department that belongs, then exit.",
       maze: {
         cols: 11,
         rows: 13,
@@ -675,7 +675,7 @@
       type: "maze",
       title: "SECU Full Team",
       focus: "Collect all eight SECU departments",
-      brief: "The statewide SECU program lists eight departments. Collect all eight, avoid Planning and Coatings, then exit.",
+      brief: "Collect the departments listed for the statewide SECU program, then exit. The maze will not mark which tokens belong.",
       maze: {
         cols: 11,
         rows: 15,

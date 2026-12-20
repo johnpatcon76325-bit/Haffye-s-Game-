@@ -29,6 +29,8 @@ Any static file server works. The game does not need a build step.
 
 Upload the contents of this folder to any static host: GitHub Pages, Netlify, S3, nginx, or a plain web directory.
 
+For GitHub Pages, `.github/workflows/pages.yml` publishes this folder with `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4`. A project site is served from a subpath such as `/haffye-summit-game/`. Asset, script, and style links are relative, so that subpath works with the default `config.js` setting `basePath: "./"`.
+
 ### Production base path
 
 Asset links in `index.html` are relative, so the game works at a domain root or inside a subdirectory without a rebuild.
