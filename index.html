@@ -5,9 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NEMESIS Daily — Summit Design & Engineering</title>
   <meta name="description" content="A daily teaching game for Haffye about Summit Design & Engineering.">
-  <!-- For a subdirectory deploy, set config.js basePath and, if needed, uncomment:
-  <base href="/your/production/path/">
-  -->
+  <script>
+    (function () {
+      var root = "/Haffye-s-Game-/";
+      var path = location.pathname;
+      if (path === "/Haffye-s-Game-" || path.indexOf(root) === 0) {
+        if (path === "/Haffye-s-Game-") {
+          location.replace(root + location.search + location.hash);
+          return;
+        }
+        var base = document.createElement("base");
+        base.href = root;
+        document.head.appendChild(base);
+      }
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23102033'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='%23e4c28a' font-family='Georgia'>N</text></svg>">
   <link rel="stylesheet" href="css/styles.css">
 </head>

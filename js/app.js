@@ -4,7 +4,7 @@
   const levels = window.SUMMIT_LEVELS;
   const player = config.playerName || "Haffye";
 
-  if (config.basePath && config.basePath !== "./" && config.basePath !== ".") {
+  if (config.basePath && config.basePath !== "./" && config.basePath !== "." && location.pathname.indexOf(config.basePath) === 0) {
     let base = document.querySelector("base");
     if (!base) {
       base = document.createElement("base");

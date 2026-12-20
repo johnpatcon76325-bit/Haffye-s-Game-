@@ -33,13 +33,13 @@ For GitHub Pages, `.github/workflows/pages.yml` publishes this folder with `acti
 
 ### Production base path
 
-Asset links in `index.html` are relative, so the game works at a domain root or inside a subdirectory without a rebuild.
+The GitHub Pages project site is served from `/Haffye-s-Game-/`. `config.js` sets that folder as `basePath`, and `index.html` points asset links at the same folder when the page is opened there. Local runs from the folder root still use relative paths.
 
-If the host requires an explicit base path, set it in `config.js`:
+If the host requires a different base path, set it in `config.js`:
 
 ```js
 window.SUMMIT_CONFIG = {
-  basePath: "/games/summit/",
+  basePath: "/Haffye-s-Game-/",
   campaignStart: "auto",
   playerName: "Haffye",
   timezone: "America/New_York",
