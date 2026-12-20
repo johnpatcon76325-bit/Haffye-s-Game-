@@ -14,21 +14,21 @@
   }
 
   const mazeLabel = {
-    survey: "Survey",
-    cmt: "CMT",
-    landdev: "Land",
-    geotech: "Geo",
-    structural: "Struct",
-    arch: "Arch",
+    survey: "Surveying",
+    cmt: "CMT & SI",
+    landdev: "Land Dev",
+    geotech: "Geotech",
+    structural: "Structural",
+    arch: "Architecture",
     cei: "CEI",
-    transpo: "Roads",
+    transpo: "Transport",
     traffic: "Traffic",
-    planning: "Plan",
-    landscape: "Landsc",
-    water: "Water",
-    maint: "Maint",
-    coatings: "Coat",
-    spc: "SPC"
+    planning: "Planning",
+    landscape: "Landscape",
+    water: "Water Res",
+    maint: "Maintenance",
+    coatings: "Coatings",
+    spc: "Stormwater"
   };
 
   function mcqLevel(id, title, focus, questions) {
@@ -86,11 +86,11 @@
         rows: 11,
         seed: 11,
         required: [
-          { id: "survey", label: "Survey", explain: "Surveying & Geomatics is the department that measures and maps land and structures." }
+          { id: "survey", label: "Surveying", explain: "Surveying & Geomatics is the department that measures and maps land and structures." }
         ],
         decoys: [
-          { id: "planning", label: "Plan", explain: "Planning writes comprehensive plans, zoning updates, and downtown revitalization work. It does not measure and map land." },
-          { id: "coatings", label: "Coat", explain: "Industrial Coatings inspects protective coatings on steel and concrete, primarily bridges." },
+          { id: "planning", label: "Planning", explain: "Planning writes comprehensive plans, zoning updates, and downtown revitalization work. It does not measure and map land." },
+          { id: "coatings", label: "Coatings", explain: "Industrial Coatings inspects protective coatings on steel and concrete, primarily bridges." },
           { id: "traffic", label: "Traffic", explain: "Traffic/ITS Systems handles signals, ITS, fiber routing, and traffic impact analyses." }
         ]
       }
@@ -610,7 +610,7 @@
           { id: "landdev", label: "Land Dev", explain: "Land Development is the #1 cross-sell engine, with 83% of its featured projects using 3+ departments." }
         ],
         decoys: [
-          { id: "spc", label: "SPC", explain: "Stormwater Planning & Compliance has 0 featured project pages. It is a real department, but it is not the cross-sell engine named on the flow map." }
+          { id: "spc", label: "Stormwater", explain: "Stormwater Planning & Compliance has 0 featured project pages. It is a real department, but it is not the cross-sell engine named on the flow map." }
         ],
         gates: [
           {

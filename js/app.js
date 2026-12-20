@@ -83,13 +83,23 @@
     );
   }
 
+  function speak(text, mood) {
+    const top = app.querySelector(".nemesis");
+    if (top) top.outerHTML = nemesisBox(text, mood);
+  }
+
   function nemesisBox(text, mood) {
     return (
-      '<aside class="nemesis ' + (mood || "") + '">' +
+      '<aside class="nemesis ' + (mood || "") + (mood ? " speak" : "") + '">' +
       '<div class="nemesis-mark" aria-hidden="true">N</div>' +
       "<div><p class=\"nemesis-name\">NEMESIS</p><p class=\"nemesis-line\">" + escapeHtml(text) + "</p></div>" +
       "</aside>"
     );
+  }
+
+  function deptFullName(id) {
+    const found = window.SUMMIT_DATA.departments.find(function (d) { return d.id === id; });
+    return found ? found.name : id;
   }
 
   function renderHome() {
@@ -165,8 +175,8 @@
       const item = level.questions[run.index];
       app.innerHTML =
         header(state) +
-        nemesisBox("Question " + (run.index + 1) + " of " + level.questions.length + ". Choose carefully, " + player + ".") +
-        '<section class="play-card"><p class="eyebrow">Day ' + level.id + " · " + escapeHtml(level.title) + "</p><h2>" + escapeHtml(item.prompt) + '</h2><div class="choices">' +
+        nemesisBox(window.Nemesis.ask(level.id, run.index + 1, level.questions.length)) +
+        '<section class="play-card"><div class="play-meta"><p class="eyebrow">Day ' + level.id + " · " + escapeHtml(level.title) + '</p><p class="progress-pill">Question ' + (run.index + 1) + " / " + level.questions.length + '</p></div><h2>' + escapeHtml(item.prompt) + '</h2><div class="choices">' +
         item.choices.map(function (choice) {
           return '<button type="button" class="choice" data-choice="' + escapeHtml(choice) + '">' + escapeHtml(choice) + "</button>";
         }).join("") +
@@ -181,9 +191,13 @@
       const box = document.getElementById("feedback");
       app.querySelectorAll(".choice").forEach(function (btn) {
         btn.disabled = true;
-        if (btn.getAttribute("data-choice") === item.answer) btn.classList.add("correct");
-        if (btn.getAttribute("data-choice") === choice && !ok) btn.classList.add("wrong");
+        if (btn.getAttribute("data-choice") === item.answer) btn.classList.add("correct", "pop");
+        if (btn.getAttribute("data-choice") === choice && !ok) btn.classList.add("wrong", "shake");
       });
+      const smack = ok
+        ? window.Nemesis.right(level.id + "-" + run.index)
+        : window.Nemesis.wrong(level.id + "-" + run.index + "-" + choice);
+      speak(smack + " " + item.explain, ok ? "good" : "bad");
       if (ok) {
         if (!run.missed) {
           run.earned += 100;
@@ -191,8 +205,7 @@
         } else {
           run.earned += 40;
         }
-        box.innerHTML = nemesisBox(window.Nemesis.right(level.id + "-" + run.index) + " " + item.explain, "good") +
-          '<button type="button" class="primary" id="next">Continue</button>';
+        box.innerHTML = '<button type="button" class="primary" id="next">Continue</button>';
         document.getElementById("next").onclick = function () {
           run.index += 1;
           run.missed = false;
@@ -201,23 +214,15 @@
         };
       } else {
         run.missed = true;
-        box.innerHTML = nemesisBox(window.Nemesis.wrong(level.id + "-" + run.index + "-" + choice) + " " + item.explain, "bad") +
-          '<button type="button" class="primary" id="retry">Try again</button>';
+        box.innerHTML = '<button type="button" class="primary" id="retry">Try again</button>';
         document.getElementById("retry").onclick = function () {
           app.querySelectorAll(".choice").forEach(function (btn) {
             btn.disabled = false;
-            btn.classList.remove("wrong");
+            btn.classList.remove("wrong", "shake", "correct", "pop");
           });
           box.innerHTML = "";
         };
       }
-      const state = ensureCampaign(loadState());
-      const nemesis = app.querySelector(".nemesis");
-      if (nemesis) nemesis.outerHTML = nemesisBox(
-        (ok ? window.Nemesis.right(level.id + "-top-" + run.index) : window.Nemesis.wrong(level.id + "-top-" + run.index)) ,
-        ok ? "good" : "bad"
-      );
-      void state;
     }
     show();
   }
@@ -234,7 +239,7 @@
       const state = ensureCampaign(loadState());
       app.innerHTML =
         header(state) +
-        nemesisBox(message || level.prompt, mood) +
+        nemesisBox(message || window.Nemesis.challenge(level.id), mood) +
         '<section class="play-card"><p class="eyebrow">Day ' + level.id + "</p><h2>" + escapeHtml(level.title) + "</h2><p>" + escapeHtml(level.prompt) + "</p>" +
         '<div class="pair-grid"><div>' + level.pairs.map(function (pair) {
           const done = matched[pair.left];
@@ -247,7 +252,7 @@
       app.querySelectorAll(".pair-left").forEach(function (btn) {
         btn.onclick = function () {
           selected = btn.getAttribute("data-left");
-          show(level.prompt);
+          show();
         };
       });
       app.querySelectorAll(".pair-right").forEach(function (btn) {
@@ -257,7 +262,7 @@
 
     function pickRight(right) {
       if (!selected) {
-        show("Pick a left-hand item first, " + player + ".", "bad");
+        show("Haffye, pick a left-hand item first.", "bad");
         return;
       }
       const pair = level.pairs.find(function (p) { return p.left === selected; });
@@ -289,7 +294,7 @@
       const state = ensureCampaign(loadState());
       app.innerHTML =
         header(state) +
-        nemesisBox(message || level.prompt, mood) +
+        nemesisBox(message || window.Nemesis.challenge(level.id + "-order"), mood) +
         '<section class="play-card"><h2>' + escapeHtml(level.title) + "</h2><p>" + escapeHtml(level.prompt) + "</p>" +
         '<ol class="order-list">' + chosen.map(function (id) {
           const item = level.items.find(function (it) { return it.id === id; });
@@ -328,7 +333,7 @@
     const state = ensureCampaign(loadState());
     app.innerHTML =
       header(state) +
-      nemesisBox(level.prompt) +
+      nemesisBox(window.Nemesis.challenge(level.id + "-multi")) +
       '<section class="play-card"><h2>' + escapeHtml(level.title) + "</h2><p>" + escapeHtml(level.prompt) + '</p><div class="choices">' +
       level.choices.map(function (choice) {
         return '<label class="check"><input type="checkbox" value="' + escapeHtml(choice) + '"> ' + escapeHtml(choice) + "</label>";
@@ -340,11 +345,12 @@
       const ok = picked.length === answers.length && picked.every(function (v, i) { return v === answers[i]; });
       const feedback = document.getElementById("feedback");
       if (ok) {
-        feedback.innerHTML = nemesisBox(window.Nemesis.right(level.id) + " " + level.explain, "good") +
-          '<button type="button" class="primary" id="done-multi">Finish level</button>';
+        speak(window.Nemesis.right(level.id) + " " + level.explain, "good");
+        feedback.innerHTML = '<button type="button" class="primary" id="done-multi">Finish level</button>';
         document.getElementById("done-multi").onclick = function () { finish(level, 150, 1, 1); };
       } else {
-        feedback.innerHTML = nemesisBox(window.Nemesis.wrong(level.id + picked.join()) + " " + level.explain, "bad");
+        speak(window.Nemesis.wrong(level.id + picked.join()) + " " + level.explain, "bad");
+        feedback.innerHTML = "";
       }
     };
   }
@@ -361,19 +367,25 @@
     const state = ensureCampaign(loadState());
     app.innerHTML =
       header(state) +
-      nemesisBox(level.brief) +
-      '<section class="play-card maze-card"><h2>' + escapeHtml(level.title) + '</h2><div id="maze"></div><div id="feedback"></div></section>';
+      nemesisBox((level.maze.gates || []).length ? window.Nemesis.mazeGate(level.id) : window.Nemesis.mazeStart(level.id)) +
+      '<section class="play-card maze-card"><div class="play-meta"><p class="eyebrow">Day ' + level.id + ' · Maze</p><p class="progress-pill">Collect and exit</p></div><h2>' + escapeHtml(level.title) + '</h2><p class="maze-brief">' + escapeHtml(level.brief) + '</p><div id="legend" class="token-legend"></div><div id="maze"></div><div id="feedback"></div></section>';
+    renderLegend(level);
 
     mazeHandle = window.SummitMaze.mount(document.getElementById("maze"), maze, {
       onToken: function (token, correct) {
         const feedback = document.getElementById("feedback");
         if (correct) {
           earned += 50;
-          feedback.innerHTML = nemesisBox(window.Nemesis.mazeRight(token.id) + " " + token.explain, "good");
+          speak(window.Nemesis.mazeRight(token.id) + " " + token.explain, "good");
+          feedback.innerHTML = "";
+          flashBoard("good");
         } else {
           earned = Math.max(0, earned - 25);
-          feedback.innerHTML = nemesisBox(window.Nemesis.mazeWrong(token.id) + " " + token.explain, "bad");
+          speak(window.Nemesis.mazeWrong(token.id) + " " + token.explain, "bad");
+          feedback.innerHTML = "";
+          flashBoard("bad");
         }
+        renderLegend(level);
       },
       onGate: function (gate, done) {
         const feedback = document.getElementById("feedback");
@@ -388,12 +400,13 @@
             const choice = btn.getAttribute("data-choice");
             if (choice === gate.answer) {
               earned += 80;
-              feedback.innerHTML = nemesisBox(window.Nemesis.right(gate.id) + " " + gate.explain, "good");
+              speak(window.Nemesis.right(gate.id) + " " + gate.explain, "good");
+              feedback.innerHTML = "";
               done(true);
             } else {
               earned = Math.max(0, earned - 30);
-              feedback.innerHTML = nemesisBox(window.Nemesis.mazeWrong(gate.id + choice) + " " + gate.explain, "bad") +
-                '<button type="button" class="primary" id="gate-retry">Try the gate again</button>';
+              speak(window.Nemesis.mazeWrong(gate.id + choice) + " " + gate.explain, "bad");
+              feedback.innerHTML = '<button type="button" class="primary" id="gate-retry">Try the gate again</button>';
               document.getElementById("gate-retry").onclick = function () {
                 handlersRetry(gate, done, feedback);
               };
@@ -404,7 +417,8 @@
       onBlockedExit: function (needed) {
         const feedback = document.getElementById("feedback");
         const labels = needed.map(function (t) { return t.label; }).join(", ");
-        feedback.innerHTML = nemesisBox("The exit stays shut, " + player + ". " + (labels ? "Still collect: " + labels + "." : "A gate is still closed."), "bad");
+        speak("The exit stays shut, Haffye. " + (labels ? "Still collect: " + labels + "." : "A gate is still closed."), "bad");
+        feedback.innerHTML = "";
       },
       onExit: function () {
         finish(level, earned, 1, 1);
@@ -421,14 +435,15 @@
       feedback.querySelectorAll(".choice").forEach(function (btn) {
         btn.onclick = function () {
           const choice = btn.getAttribute("data-choice");
-          if (choice === gate.answer) {
-            earned += 40;
-            feedback.innerHTML = nemesisBox(window.Nemesis.right(gate.id + "-retry") + " " + gate.explain, "good");
-            done(true);
-          } else {
-            earned = Math.max(0, earned - 30);
-            feedback.innerHTML = nemesisBox(window.Nemesis.mazeWrong(gate.id + choice) + " " + gate.explain, "bad") +
-              '<button type="button" class="primary" id="gate-retry">Try the gate again</button>';
+            if (choice === gate.answer) {
+              earned += 40;
+              speak(window.Nemesis.right(gate.id + "-retry") + " " + gate.explain, "good");
+              feedback.innerHTML = "";
+              done(true);
+            } else {
+              earned = Math.max(0, earned - 30);
+              speak(window.Nemesis.mazeWrong(gate.id + choice) + " " + gate.explain, "bad");
+              feedback.innerHTML = '<button type="button" class="primary" id="gate-retry">Try the gate again</button>';
             document.getElementById("gate-retry").onclick = function () { handlersRetry(gate, done, feedback); };
           }
         };
@@ -463,9 +478,15 @@
     const stars = firstTry / Math.max(1, total) >= 0.9 ? 3 : firstTry / Math.max(1, total) >= 0.7 ? 2 : 1;
     app.innerHTML =
       header(state) +
-      nemesisBox(window.Nemesis.complete(level.id + now) + (extra ? " " + extra : ""), "good") +
-      '<section class="intro-card"><h2>Day ' + level.id + " complete</h2><p>Score this run: " + earned + ". Best: " + state.best[level.id] + ". Stars: " + stars + ".</p>" +
-      "<p>" + (isNewClear ? "Progress saved on this device." : "Replay saved. Your best score is kept.") + "</p>" +
+      nemesisBox(window.Nemesis.complete(level.id + now), "good") +
+      '<section class="complete-card">' +
+      '<p class="complete-seal" aria-hidden="true">Cleared</p>' +
+      '<p class="eyebrow">Day ' + level.id + " · " + escapeHtml(level.title) + "</p>" +
+      "<h2>Level complete</h2>" +
+      '<div class="stars" aria-label="' + stars + ' stars">' + starHtml(stars) + "</div>" +
+      '<p class="score-burst">+' + earned + "</p>" +
+      "<p>Best score: " + state.best[level.id] + ". " + (isNewClear ? "Progress saved on this device." : "Replay saved. Your best score is kept.") + "</p>" +
+      (extra ? "<p class=\"complete-note\">" + escapeHtml(extra) + "</p>" : "") +
       '<div class="row-actions"><button type="button" class="primary" id="map">Level map</button><button type="button" id="again">Replay</button></div></section>';
     document.getElementById("map").onclick = renderHome;
     document.getElementById("again").onclick = function () { startLevel(level.id); };
@@ -482,6 +503,36 @@
       list[i] = list[j];
       list[j] = tmp;
     }
+  }
+
+  function starHtml(stars) {
+    let html = "";
+    for (let i = 1; i <= 3; i++) {
+      html += '<span class="star' + (i <= stars ? " on" : "") + '" style="animation-delay:' + (i * 90) + 'ms">★</span>';
+    }
+    return html;
+  }
+
+  function renderLegend(level) {
+    const legend = document.getElementById("legend");
+    if (!legend) return;
+    const required = (level.maze.required || []).map(function (item) {
+      return '<li><span class="swatch" data-dept="' + escapeHtml(item.id) + '"></span><strong>' + escapeHtml(deptFullName(item.id)) + "</strong></li>";
+    }).join("");
+    const decoys = (level.maze.decoys || []).map(function (item) {
+      return '<li class="decoy"><span class="swatch" data-dept="' + escapeHtml(item.id) + '"></span><strong>' + escapeHtml(deptFullName(item.id)) + "</strong><span>decoy</span></li>";
+    }).join("");
+    legend.innerHTML = (required || decoys)
+      ? '<p class="legend-title">Maze tokens</p><ul>' + required + decoys + "</ul>"
+      : '<p class="legend-title">Question gates block the path. Answer each gate to continue.</p>';
+  }
+
+  function flashBoard(kind) {
+    const board = document.querySelector(".maze-board");
+    if (!board) return;
+    board.classList.remove("flash-good", "flash-bad");
+    void board.offsetWidth;
+    board.classList.add(kind === "good" ? "flash-good" : "flash-bad");
   }
 
   function destroyMaze() {

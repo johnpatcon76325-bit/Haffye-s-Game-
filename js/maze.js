@@ -219,6 +219,62 @@
       return maze.tokens.filter((t) => t.correct && !state.collected.has(t.id));
     }
 
+    const stacked = {
+      Surveying: "Survey-\ning",
+      Coatings: "Coat-\nings",
+      Planning: "Plan-\nning",
+      Landscape: "Land-\nscape",
+      Structural: "Struct-\nural",
+      Architecture: "Archi-\ntecture",
+      Stormwater: "Storm-\nwater",
+      Geotech: "Geo-\ntech",
+      Transport: "Trans-\nport",
+      Maintenance: "Main-\ntenance",
+      "CMT & SI": "CMT &\nSI",
+      "Land Dev": "Land\nDev",
+      "Water Res": "Water\nRes"
+    };
+
+    function labelFits(label, cell) {
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const text = range.getBoundingClientRect();
+      const box = cell.getBoundingClientRect();
+      return text.width <= box.width - 2 && text.height <= box.height - 2 &&
+        text.left >= box.left + 0.5 && text.right <= box.right - 0.5 &&
+        text.top >= box.top + 0.5 && text.bottom <= box.bottom - 0.5;
+    }
+
+    function shrinkLabel(label, cell, minSize) {
+      let size = 11;
+      label.style.fontSize = size + "px";
+      while (size > minSize && !labelFits(label, cell)) {
+        size -= 0.5;
+        label.style.fontSize = size + "px";
+      }
+      return labelFits(label, cell) ? size : 0;
+    }
+
+    function fitTokenLabels(boardEl) {
+      boardEl.querySelectorAll(".token-label").forEach(function (label) {
+        const cell = label.parentElement;
+        const full = label.dataset.full || label.textContent.replace(/\s+/g, " ").trim();
+        label.dataset.full = full;
+        label.style.whiteSpace = "nowrap";
+        label.textContent = full;
+        const single = shrinkLabel(label, cell, 7);
+        if (single >= 7) return;
+        if (stacked[full]) {
+          label.style.whiteSpace = "pre";
+          label.textContent = stacked[full];
+          if (shrinkLabel(label, cell, 7.5)) return;
+        }
+        label.style.whiteSpace = "nowrap";
+        label.textContent = full;
+        shrinkLabel(label, cell, 5);
+      });
+    }
+
     function render() {
       board.innerHTML = "";
       for (let y = 0; y < maze.rows; y++) {
@@ -229,23 +285,39 @@
           const gate = maze.gates.find((g) => g.x === x && g.y === y);
           if (token) {
             cell.classList.add("token");
-            cell.textContent = token.label;
+            if (!token.correct) cell.classList.add("decoy");
+            cell.dataset.dept = token.id;
             cell.title = token.label;
+            const label = document.createElement("span");
+            label.className = "token-label";
+            label.dataset.full = token.label;
+            label.textContent = token.label;
+            cell.appendChild(label);
           }
           if (gate && !gate.open) {
             cell.classList.add("gate");
-            cell.textContent = "?";
             cell.title = "Question gate";
+            const label = document.createElement("span");
+            label.className = "token-label";
+            label.dataset.full = "Gate";
+            label.textContent = "Gate";
+            cell.appendChild(label);
           }
           if (x === maze.exit[0] && y === maze.exit[1]) {
             cell.classList.add("exit");
-            if (!token) cell.textContent = "EXIT";
+            if (!token) {
+              const label = document.createElement("span");
+              label.className = "token-label";
+              label.dataset.full = "EXIT";
+              label.textContent = "EXIT";
+              cell.appendChild(label);
+            }
           }
           if (x === state.x && y === state.y) {
             cell.classList.add("player");
             const mark = document.createElement("span");
             mark.className = "player-mark";
-            mark.textContent = "●";
+            mark.setAttribute("aria-hidden", "true");
             cell.appendChild(mark);
           }
           board.appendChild(cell);
@@ -254,7 +326,10 @@
       const left = needed().map((t) => t.label);
       status.textContent = left.length
         ? "Still needed: " + left.join(", ")
-        : "All required answers collected. Reach EXIT.";
+        : maze.tokens.some((t) => t.correct)
+          ? "All required departments collected. Reach EXIT."
+          : "Gates cleared as you go. Reach EXIT.";
+      fitTokenLabels(board);
     }
 
     function tryMove(dx, dy) {
@@ -352,16 +427,23 @@
       else tryMove(0, dy > 0 ? 1 : -1);
     }, { passive: true });
 
+    function onResize() {
+      fitTokenLabels(board);
+    }
+
     window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
     container.appendChild(status);
     container.appendChild(board);
     container.appendChild(pad);
     render();
+    requestAnimationFrame(function () { fitTokenLabels(board); });
     board.focus();
 
     return {
       destroy: function () {
         window.removeEventListener("keydown", onKey);
+        window.removeEventListener("resize", onResize);
       },
       state: state
     };
