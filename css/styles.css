@@ -1,0 +1,207 @@
+:root {
+  --ink: #102033;
+  --ink-soft: #1b3148;
+  --paper: #f4efe6;
+  --card: #fffdf9;
+  --line: #d9cfc0;
+  --brass: #a9783a;
+  --brass-dark: #7d5624;
+  --good: #1f6b4a;
+  --bad: #8d2f2f;
+  --muted: #5d6b78;
+  --shadow: 0 10px 30px rgba(16, 32, 51, 0.08);
+  --radius: 16px;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); }
+body {
+  background-image:
+    linear-gradient(rgba(16, 32, 51, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 32, 51, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+button, input { font: inherit; }
+#app { width: min(980px, calc(100% - 24px)); margin: 0 auto; padding: 16px 0 40px; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-end;
+  background: var(--ink);
+  color: white;
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.eyebrow { margin: 0 0 4px; letter-spacing: 0.08em; text-transform: uppercase; font-size: 11px; color: var(--brass); }
+.topbar h1, .intro-card h2, .play-card h2, .map h2 { margin: 0; font-family: Palatino, "Palatino Linotype", serif; }
+.topbar h1 { font-size: 28px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; }
+.stats span { background: rgba(255,255,255,0.08); border-radius: 999px; padding: 6px 10px; }
+.unlock-line { color: var(--muted); font-size: 13px; margin: 10px 2px 14px; }
+
+.nemesis {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  background: var(--ink-soft);
+  color: #f7f1e6;
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.nemesis.good { outline: 2px solid #7dcea0; }
+.nemesis.bad { outline: 2px solid #e0a0a0; }
+.nemesis-mark {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: var(--brass); color: var(--ink); font-weight: 800; font-size: 22px;
+}
+.nemesis-name { margin: 0; font-size: 12px; letter-spacing: 0.12em; color: #e4c28a; }
+.nemesis-line { margin: 4px 0 0; line-height: 1.45; }
+
+.intro-card, .play-card, .map {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.intro-card p, .play-card p { line-height: 1.5; }
+.how summary { cursor: pointer; font-weight: 700; font-family: Palatino, "Palatino Linotype", serif; font-size: 22px; }
+.how p { margin-bottom: 0; }
+
+.day-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+.day-card {
+  text-align: left;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 12px;
+  display: grid;
+  gap: 2px;
+  cursor: pointer;
+}
+.day-card.today { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+.day-card.done { background: #f3faf6; }
+.day-card.locked { cursor: not-allowed; background: #f3eee6; color: #3e4c59; }
+.day-card.locked .day-title, .day-card.locked .day-num { color: #3e4c59; }
+.day-num { font-weight: 700; }
+.day-type, .day-status, .day-date { color: var(--muted); font-size: 13px; }
+.day-title { font-size: 16px; }
+
+.choices { display: grid; gap: 8px; margin: 12px 0; }
+.choice, .row-actions button, #undo, #submit-multi, #next, #retry, #gate-retry, #done-multi {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.primary, #next, #retry, #gate-retry, #done-multi, #submit-multi, #begin {
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+.choice:hover, .day-card.open:hover { border-color: var(--brass); }
+.choice.correct { border-color: var(--good); background: #eef8f2; }
+.choice.wrong { border-color: var(--bad); background: #fbeeee; }
+.choice.selected { border-color: var(--brass-dark); }
+.primary { background: var(--ink) !important; color: white !important; border-color: var(--ink) !important; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.pair-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.check { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.order-list { margin: 8px 0 12px; padding-left: 20px; }
+
+.maze-board {
+  display: grid;
+  gap: 2px;
+  width: min(100%, 322px);
+  margin: 0 auto;
+  background: #d7cbb8;
+  padding: 4px;
+  border-radius: 12px;
+  touch-action: none;
+  user-select: none;
+}
+.maze-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: clamp(7px, 2.1vw, 11px);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-align: center;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+.maze-cell.wall { background: #1b3148; }
+.maze-cell.floor { background: #f7f1e6; }
+.maze-cell.token { background: #efe0c4; color: #5c3d12; font-weight: 700; }
+.maze-cell.gate { background: #f3d2a2; font-weight: 800; }
+.maze-cell.exit { background: #d7eadf; color: var(--good); font-weight: 800; }
+.maze-cell.player { box-shadow: inset 0 0 0 2px #9d2b2b; background: #f4c7c7; }
+.maze-cell.player .player-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #9d2b2b;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+}
+.maze-status { font-size: 13px; color: var(--muted); }
+.maze-pad {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 4px 0 0;
+}
+.maze-pad-mid { display: flex; gap: 42px; }
+.maze-pad button {
+  width: 52px; height: 42px; border-radius: 12px; border: 1px solid var(--line);
+  background: white; font-size: 18px;
+}
+.maze-pad-mid { gap: 36px; }
+.gate-quiz { display: grid; gap: 8px; margin-top: 10px; }
+body.maze-play .unlock-line { display: none; }
+@media (max-width: 759px) {
+  body.maze-play .maze-pad {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  body.maze-play .maze-pad-mid { display: contents; }
+}
+body.maze-play .topbar { padding: 10px 14px; }
+body.maze-play .nemesis { margin-bottom: 8px; padding: 10px; }
+body.maze-play .play-card { padding: 12px; margin-bottom: 8px; }
+body.maze-play #app { padding-top: 8px; padding-bottom: 16px; }
+
+@media (min-width: 760px) {
+  .day-grid { grid-template-columns: repeat(2, 1fr); }
+  .pair-grid { grid-template-columns: 1fr 1fr; }
+  .maze-cell { font-size: 11px; }
+  .maze-cell.player .player-mark { font-size: 18px; }
+  .topbar h1 { font-size: 34px; }
+  .maze-shell {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 12px 28px;
+    align-items: center;
+  }
+  .maze-status { grid-column: 1 / -1; margin: 0; }
+  .maze-board { width: 390px; }
+  .maze-pad { position: static; margin-top: 0; background: transparent; padding-right: 8px; }
+}
